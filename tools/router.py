@@ -1,0 +1,14 @@
+from tools.analizador import analizar_ventas
+from tools.pronostico import pronosticar_ventas
+from tools.presupuesto import consultar_presupuesto, consultar_producto
+
+def saludar(nombre):
+    return f"Hola {nombre}, soy tu asistente de analytics."
+
+ROUTER = {
+    "saludar": saludar,
+    "analizar_ventas": analizar_ventas,
+    "pronosticar_ventas": pronosticar_ventas,
+    "consultar_presupuesto": consultar_presupuesto,
+    "consultar_producto": consultar_producto,
+}
