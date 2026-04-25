@@ -1,4 +1,13 @@
 import pandas as pd
+import unicodedata
+
+def _normalizar(texto):
+    if not isinstance(texto, str):
+        return ""
+    texto = texto.strip().lower()
+    texto = unicodedata.normalize("NFD", texto)
+    texto = "".join(c for c in texto if unicodedata.category(c) != "Mn")
+    return texto
 
 def consultar_presupuesto(productos_solicitados: str):
     df = pd.read_excel("data/productos.xlsx")
@@ -49,8 +58,15 @@ def consultar_presupuesto(productos_solicitados: str):
 
 def consultar_producto(busqueda: str):
     df = pd.read_excel("data/productos.xlsx")
-    
-    coincidencias = df[df["producto"].str.lower().str.contains(busqueda.lower())]
+
+    termino = _normalizar(busqueda)
+    nombres_norm = df["producto"].apply(_normalizar)
+    codigos_norm = df["codigo"].apply(_normalizar)
+
+    coincidencias = df[
+        nombres_norm.str.contains(termino, na=False) |
+        codigos_norm.str.contains(termino, na=False)
+    ]
     
     if coincidencias.empty:
         return f"No se encontró ningún producto con '{busqueda}'"
